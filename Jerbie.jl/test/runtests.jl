@@ -4,6 +4,7 @@ using Distributed
 import Logging
 
 include("fpcore_bench.jl")  # brings in Jerbie (transitively) + all bench_* + x,y,a,b,c,...
+include("fused_operations.jl")
 
 const N_WORKERS = 4 # 4 workers was good enough for my laptop
 if nprocs() == 1

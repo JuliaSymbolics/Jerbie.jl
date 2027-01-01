@@ -13,7 +13,15 @@ RuntimeGeneratedFunctions.init(@__MODULE__)
 fabs(x::Real) = abs(x)
 @register_symbolic fabs(x::Real)
 NaNMath.pow(x::Integer, y::Integer) = NaNMath.pow(float(x), y)
-@register_symbolic fma(x::Real, y::Real, z::Real)
+# Symbolics supplies the all-Num method and the symbolic promotion rules for fma.
+@register_symbolic fma(x::Real, y::Real, z::Real) false begin
+    signatures = let raw = typeof(Symbolics.unwrap(Num(0)))
+        [
+            signature for signature in Iterators.product(Iterators.repeated((Real, Num, raw), 3)...) if
+                signature != (Real, Real, Real) && signature != (Num, Num, Num)
+        ]
+    end
+end
 @register_symbolic muladd(x::Real, y::Real, z::Real)
 
 # compile lib.rs and DIR where (.dll on Windows, .so on Linux, .dylib on Mac) lives

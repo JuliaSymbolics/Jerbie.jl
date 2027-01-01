@@ -230,10 +230,10 @@ function build_expr(tree, vars::Dict{String, Num})::Num
         end
         return build_expr(args[1], vars) ^ build_expr(args[2], vars)
     end
-    if op == "fma" || op == "muladd"
-        f = op == "fma" ? fma : muladd
-        return f(build_expr(args[1], vars), build_expr(args[2], vars), build_expr(args[3], vars))
+    if op == "muladd"
+        return muladd(build_expr(args[1], vars), build_expr(args[2], vars), build_expr(args[3], vars))
     end
+    # Build fma as a term to preserve constant operands for round trips.
     f = OP_MAP[op]
     children = [build_expr(a, vars) for a in args]
     return Num(TermInterface.maketerm(Symbolics.SymbolicT, f, Symbolics.unwrap.(children), nothing))
